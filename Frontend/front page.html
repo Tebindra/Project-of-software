@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Library System — Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=Petit+Formal+Script&display=swap" rel="stylesheet"/>
+
+  <style>
+  /* ================================================================
+     CSS VARIABLES
+  ================================================================ */
+  :root {
+    /* Wood palette */
+    --wood-dark:    #3d1f0a;
+    --wood-mid:     #6b3a1f;
+    --wood-light:   #a0622a;
+    --wood-grain:   #c4874a;
+    --wood-edge:    #2a1206;
+    --shelf-face:   #8b4d1e;
+
+    /* Room palette */
+    --wall-top:     #f5e6c8;
+    --wall-bottom:  #e8c98a;
+    --floor:        #5c3310;
+    --ambient:      rgba(255,200,100,0.12);
+
+    /* Book spines — rich library colours */
+    --b1: #8B2252; /* burgundy      */
+    --b2: #1a4a6b; /* Oxford blue   */
+    --b3: #2d5a27; /* forest green  */
+    --b4: #7a4f1e; /* tan           */
+    --b5: #4b2d6e; /* plum          */
+    --b6: #c0392b; /* crimson       */
+    --b7: #1c5c5c; /* teal          */
+    --b8: #5a3e1b; /* chestnut      */
+    --b9: #2c3e50; /* slate         */
+    --b10:#7d6608; /* olive gold    */
+    --b11:#6e2a35; /* wine          */
+    --b12:#183d3d; /* dark teal     */
+
+    /* Open book / form */
+    --page:       #fdf8ef;
+    --page-shadow:#e8d9b8;
+    --ink:        #2c1a0e;
+    --ink-light:  #6b4c32;
+    --gold:       #c9a132;
+    --gold-light: #f0c844;
+
+    /* UI */
+    --radius: 4px;
+    --trans:  0.3s ease;
+  }
+
+  /* ================================================================
+     RESET & BASE
+  ================================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Lora', Georgia, serif;
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ================================================================
+     ROOM BACKGROUND  — warm library wall
+  ================================================================ */
+  body {
+    min-height: 100vh;
+    background:
+      /* subtle paper grain */
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, #f7ead0 0%, #e9cf96 55%, #c4944a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px 40px;
+  }
+
+  /* Warm lamp glow */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -120px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 500px;
+    background: radial-gradient(ellipse at center, rgba(255,210,100,0.28) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ================================================================
+     LIBRARY HEADER
+  ================================================================ */
+  .lib-header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 28px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .lib-header .crest {
+    font-size: 2.4rem;
+    line-height: 1;
+    margin-bottom: 6px;
+    filter: drop-shadow(0 2px 8px rgba(100,50,0,0.3));
+  }
+
+  .lib-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 900;
+    color: var(--wood-dark);
+    letter-spacing: 0.04em;
+    text-shadow: 0 2px 8px rgba(200,140,40,0.25);
+    line-height: 1.1;
+  }
+
+  .lib-header .subtitle {
+    font-family: 'Petit Formal Script', cursive;
+    font-size: clamp(0.85rem, 2vw, 1.05rem);
+    color: var(--wood-light);
+    margin-top: 4px;
+    letter-spacing: 0.06em;
+  }
+
+  .lib-header .divider {
+    margin: 10px auto 0;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  @keyframes fadeDown {
+    from { opacity:0; transform: translateY(-18px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ================================================================
+     BOOKCASE  — the outer wooden cabinet
+  ================================================================ */
+  .bookcase {
+    position: relative;
+    z-index: 5;
+    width: min(720px, 96vw);
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(0,0,0,0.06) 0px, rgba(0,0,0,0) 3px,
+        rgba(255,180,80,0.04) 3px, rgba(255,180,80,0) 8px
+      ),
+      linear-gradient(160deg, var(--wood-grain) 0%, var(--wood-mid) 40%, var(--wood-dark) 100%);
+    border-radius: 6px 6px 4px 4px;
+    padding: 18px 18px 0;
+    box-shadow:
+      0 30px 80px rgba(30,10,0,0.55),
+      0  4px 12px rgba(0,0,0,0.4),
+      inset 0 0 0 2px rgba(255,200,100,0.1),
+      inset 3px 0 8px rgba(0,0,0,0.25),
+      inset -3px 0 8px rgba(0,0,0,0.25);
+    animation: cabinetIn 0.8s cubic-bezier(.4,0,.2,1) 0.1s both;
+  }
+
+  @keyframes cabinetIn {
+    from { opacity:0; transform: translateY(30px) scale(0.97); }
+    to   { opacity:1; transform: translateY(0)    scale(1); }
+  }
+
+  /* Cabinet top rail */
+  .bookcase::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 14px;
+    background: linear-gradient(180deg, var(--wood-grain), var(--wood-mid));
+    border-radius: 6px 6px 0 0;
+    border-bottom: 2px solid var(--wood-edge);
+  }
+
+  /* ================================================================
+     SHELF ROW  — one wooden shelf
+  ================================================================ */
+  .shelf-row {
+    position: relative;
+    margin-bottom: 0;
+    padding-top: 12px;
+  }
+
+  /* The wooden shelf plank */
+  .shelf-plank {
+    position: relative;
+    z-index: 3;
+    height: 18px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(0,0,0,0.07) 0px, rgba(0,0,0,0) 4px,
+        rgba(255,200,80,0.06) 4px, rgba(255,200,80,0) 9px
+      ),
+      linear-gradient(180deg, var(--wood-grain) 0%, var(--shelf-face) 50%, var(--wood-dark) 100%);
+    border-top: 2px solid var(--wood-grain);
+    border-bottom: 3px solid var(--wood-edge);
+    box-shadow:
+      0 6px 16px rgba(0,0,0,0.45),
+      0 2px 4px  rgba(0,0,0,0.3),
+      inset 0 1px 0 rgba(255,220,120,0.25);
+    margin: 0 -4px;
+    border-radius: 1px;
+  }
+
+  /* Shelf contents — the books sit on top */
+  .shelf-contents {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    padding: 0 8px;
+    min-height: 140px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ================================================================
+     DECORATIVE BOOKS  — purely visual fillers
+  ================================================================ */
+  .book {
+    flex-shrink: 0;
+    border-radius: 2px 3px 3px 2px;
+    position: relative;
+    cursor: default;
+    transition: transform var(--trans), filter var(--trans);
+    box-shadow:
+      -2px 0 4px rgba(0,0,0,0.35),
+       2px 0 6px rgba(0,0,0,0.2),
+       inset -3px 0 6px rgba(0,0,0,0.2),
+       inset  2px 0 4px rgba(255,255,255,0.08);
+    transform-origin: bottom center;
+  }
+
+  .book:hover { transform: translateY(-10px) rotate(-1deg); filter: brightness(1.12); }
+
+  /* Book spine texture overlay */
+  .book::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0px, transparent 14px,
+      rgba(0,0,0,0.06) 14px, rgba(0,0,0,0.06) 15px
+    );
+    border-radius: inherit;
+  }
+
+  /* Book title label */
+  .book .spine-title {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    font-family: 'Playfair Display', serif;
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    overflow: hidden;
+    padding: 6px 2px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    pointer-events: none;
+  }
+
+  /* Gold band on some books */
+  .book .band {
+    position: absolute;
+    left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+    opacity: 0.7;
+  }
+
+  /* ================================================================
+     THE OPEN BOOK FORM  (sits on the main shelf, centre stage)
+  ================================================================ */
+  .open-book-wrap {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 10;
+    margin: 0 8px;
+    animation: bookOpen 0.6s cubic-bezier(.4,0,.2,1) 0.5s both;
+  }
+
+  @keyframes bookOpen {
+    from { opacity:0; transform: scaleX(0.1) translateY(20px); }
+    to   { opacity:1; transform: scaleX(1)   translateY(0); }
+  }
+
+  .open-book {
+    display: flex;
+    width: clamp(320px, 55vw, 440px);
+    min-height: 210px;
+    position: relative;
+    filter: drop-shadow(0 10px 30px rgba(40,15,0,0.5));
+  }
+
+  /* Left page */
+  .page-left, .page-right {
+    flex: 1;
+    background: var(--page);
+    padding: 22px 20px 18px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .page-left {
+    border-radius: 4px 0 0 4px;
+    border-right: 1px solid var(--page-shadow);
+    background:
+      linear-gradient(to right, #e8d8b5 0%, var(--page) 15%);
+    box-shadow: inset -4px 0 12px rgba(100,60,0,0.12);
+  }
+
+  /* Page lines on left page */
+  .page-left::before {
+    content: '';
+    position: absolute;
+    inset: 14px 14px 14px 28px;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0px, transparent 23px,
+      rgba(180,150,100,0.25) 23px, rgba(180,150,100,0.25) 24px
+    );
+    pointer-events: none;
+  }
+
+  .page-right {
+    border-radius: 0 4px 4px 0;
+    background:
+      linear-gradient(to left, #e8d8b5 0%, var(--page) 15%);
+    box-shadow: inset 4px 0 12px rgba(100,60,0,0.12);
+  }
+
+  /* Page lines on right page */
+  .page-right::before {
+    content: '';
+    position: absolute;
+    inset: 14px 28px 14px 14px;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0px, transparent 23px,
+      rgba(180,150,100,0.25) 23px, rgba(180,150,100,0.25) 24px
+    );
+    pointer-events: none;
+  }
+
+  /* Book spine crease */
+  .book-spine-crease {
+    width: 16px;
+    flex-shrink: 0;
+    background: linear-gradient(
+      90deg,
+      #c4a070 0%, #e8c88a 30%, #f0d090 50%, #e0b870 70%, #b89050 100%
+    );
+    position: relative;
+    box-shadow:
+      inset 2px 0 4px rgba(0,0,0,0.2),
+      inset -2px 0 4px rgba(0,0,0,0.2);
+  }
+
+  .book-spine-crease::before,
+  .book-spine-crease::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: rgba(0,0,0,0.12);
+  }
+  .book-spine-crease::before { left: 3px; }
+  .book-spine-crease::after  { right: 3px; }
+
+  /* ── LEFT PAGE: branding ────────────────────────────────── */
+  .book-brand {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    padding: 10px 0;
+  }
+
+  .book-brand .book-icon {
+    font-size: 2.4rem;
+    line-height: 1;
+    display: block;
+    margin-bottom: 8px;
+    filter: sepia(0.3);
+  }
+
+  .book-brand h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    font-weight: 700;
+    color: var(--wood-dark);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .book-brand .edition {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 0.7rem;
+    color: var(--ink-light);
+    letter-spacing: 0.05em;
+  }
+
+  .book-brand .gold-rule {
+    margin: 10px auto 0;
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .book-brand .chapter-tag {
+    margin-top: 10px;
+    font-size: 0.6rem;
+    color: var(--wood-light);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* Decorative corner ornaments */
+  .book-brand::before, .book-brand::after {
+    content: '✦';
+    font-size: 9px;
+    color: var(--gold);
+    position: absolute;
+    top: 0;
+  }
+  .book-brand::before { left: 0; }
+  .book-brand::after  { right: 0; }
+
+  /* ── RIGHT PAGE: the form ──────────────────────────────── */
+  .form-page {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .page-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--wood-dark);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .page-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--page-shadow), transparent);
+  }
+
+  /* Input groups styled as inked entries */
+  .ink-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .ink-field label {
+    font-size: 0.6rem;
+    font-weight: 500;
+    color: var(--ink-light);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding-left: 2px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ink-field label .lbl-icon { font-size: 10px; }
+
+  .ink-field .input-wrap {
+    position: relative;
+  }
+
+  .ink-field input {
+    width: 100%;
+    padding: 8px 32px 8px 10px;
+    background: rgba(255,255,255,0.5);
+    border: none;
+    border-bottom: 2px solid var(--page-shadow);
+    border-radius: 2px 2px 0 0;
+    font-family: 'Lora', serif;
+    font-size: 0.78rem;
+    color: var(--ink);
+    outline: none;
+    transition: all var(--trans);
+    caret-color: var(--gold);
+  }
+
+  .ink-field input::placeholder {
+    font-style: italic;
+    color: #c0a880;
+    font-size: 0.72rem;
+  }
+
+  .ink-field input:focus {
+    background: rgba(255,248,230,0.9);
+    border-bottom-color: var(--wood-mid);
+    box-shadow: 0 2px 0 var(--gold);
+  }
+
+  .ink-field.error input {
+    border-bottom-color: #b33;
+    box-shadow: 0 2px 0 #e05555;
+  }
+
+  /* toggle eye icon */
+  .eye-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    cursor: pointer;
+    color: #c0a880;
+    transition: color var(--trans);
+    user-select: none;
+    line-height: 1;
+  }
+  .eye-toggle:hover { color: var(--wood-mid); }
+
+  /* Forgot link */
+  .forgot-row {
+    text-align: right;
+    margin-top: -6px;
+  }
+  .forgot-row a {
+    font-size: 0.62rem;
+    font-style: italic;
+    color: var(--wood-light);
+    text-decoration: none;
+    transition: color var(--trans);
+  }
+  .forgot-row a:hover { color: var(--wood-dark); text-decoration: underline; }
+
+  /* Login button — stamped-ink style */
+  .btn-login {
+    position: relative;
+    width: 100%;
+    padding: 10px 0;
+    background: var(--wood-dark);
+    color: var(--gold-light);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all var(--trans);
+    overflow: hidden;
+  }
+
+  .btn-login::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,220,100,0.12), transparent);
+    opacity: 0;
+    transition: opacity var(--trans);
+  }
+
+  .btn-login:hover {
+    background: var(--wood-mid);
+    box-shadow: 0 4px 16px rgba(60,20,0,0.4);
+    transform: translateY(-1px);
+  }
+  .btn-login:hover::before { opacity: 1; }
+  .btn-login:active { transform: translateY(0) scale(0.98); }
+
+  .btn-login.loading {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  /* Sign-up row */
+  .signup-row {
+    text-align: center;
+    font-size: 0.62rem;
+    color: var(--ink-light);
+    font-style: italic;
+    margin-top: -2px;
+  }
+  .signup-row a {
+    color: var(--wood-mid);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--trans);
+  }
+  .signup-row a:hover { color: var(--wood-dark); text-decoration: underline; }
+
+  /* ================================================================
+     DECORATIVE BOOK DATA  — sizes & colours
+  ================================================================ */
+
+  /* ================================================================
+     SECOND SHELF  — purely decorative
+  ================================================================ */
+  .shelf-row-2 .shelf-contents {
+    min-height: 90px;
+    gap: 2px;
+    padding: 0 6px;
+  }
+
+  /* Bookend */
+  .bookend {
+    flex-shrink: 0;
+    width: 14px;
+    background: linear-gradient(180deg, #888 0%, #555 100%);
+    border-radius: 1px;
+    box-shadow: 2px 0 4px rgba(0,0,0,0.4);
+  }
+  .bookend.left  { border-radius: 2px 1px 1px 2px; }
+  .bookend.right { border-radius: 1px 2px 2px 1px; }
+
+  /* ================================================================
+     CABINET BOTTOM
+  ================================================================ */
+  .cabinet-base {
+    height: 22px;
+    background: linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+    margin: 0 -18px;
+    border-radius: 0 0 6px 6px;
+    border-top: 3px solid var(--wood-edge);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  /* Cabinet feet */
+  .cabinet-base::before, .cabinet-base::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    width: 30px; height: 8px;
+    background: var(--wood-edge);
+    border-radius: 0 0 3px 3px;
+  }
+  .cabinet-base::before { left: 40px; }
+  .cabinet-base::after  { right: 40px; }
+
+  /* ================================================================
+     TOAST NOTIFICATION
+  ================================================================ */
+  .toast {
+    position: fixed;
+    top: 24px; left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--wood-dark);
+    color: var(--gold-light);
+    padding: 12px 28px;
+    border-radius: 3px;
+    border: 1px solid var(--gold);
+    font-family: 'Lora', serif;
+    font-size: 0.82rem;
+    font-style: italic;
+    letter-spacing: 0.03em;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    z-index: 1000;
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(.4,0,.2,1);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast.error-t { background: #4a1010; border-color: #b33; color: #ffaaaa; }
+  .toast.success-t { background: #0d3320; border-color: #4caf50; color: #a8f0b0; }
+
+  /* ================================================================
+     FOOTER
+  ================================================================ */
+  .lib-footer {
+    position: relative;
+    z-index: 5;
+    margin-top: 20px;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 0.72rem;
+    color: rgba(60,30,0,0.5);
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  /* ================================================================
+     RESPONSIVE
+  ================================================================ */
+  @media (max-width: 560px) {
+    .open-book { width: 290px; }
+    .page-left { display: none; }
+    .book-spine-crease { display: none; }
+    .page-right { border-radius: 4px; }
+    .shelf-contents { gap: 2px; }
+    .bookcase { padding: 14px 10px 0; }
+  }
+
+  @media (max-width: 400px) {
+    .open-book { width: 260px; }
+    .page-right { padding: 16px 14px 14px; }
+  }
+  </style>
+</head>
+<body>
+
+  <!-- ── LIBRARY HEADER ─────────────────────────────────────── -->
+  <header class="lib-header" role="banner">
+    <div class="crest">🏛️</div>
+    <h1>My Library System</h1>
+    <p class="subtitle">Est. Anno Domini MMXXV</p>
+    <div class="divider"></div>
+  </header>
+
+  <!-- ── BOOKCASE ───────────────────────────────────────────── -->
+  <main class="bookcase" role="main">
+
+    <!-- TOP SHELF: login form + decorative books -->
+    <section class="shelf-row shelf-row-1" aria-label="Login shelf">
+
+      <div class="shelf-contents">
+
+        <!-- Decorative books LEFT -->
+        <div class="book" style="width:22px;height:138px;background:var(--b1);" title="Historia Librorum">
+          <span class="spine-title">Historia</span>
+          <span class="band" style="top:18px"></span>
+          <span class="band" style="bottom:18px"></span>
+        </div>
+        <div class="book" style="width:28px;height:152px;background:var(--b2);" title="Codex Universalis">
+          <span class="spine-title">Codex</span>
+        </div>
+        <div class="book" style="width:18px;height:124px;background:var(--b3);">
+          <span class="spine-title">Flora</span>
+        </div>
+        <div class="book" style="width:32px;height:160px;background:var(--b4);" title="Encyclopaedia">
+          <span class="spine-title">Encyclopaedia</span>
+          <span class="band" style="top:12px"></span>
+        </div>
+        <div class="book" style="width:20px;height:130px;background:var(--b5);">
+          <span class="spine-title">Mythos</span>
+        </div>
+
+        <!-- ── THE OPEN BOOK FORM ──────────────────────────── -->
+        <div class="open-book-wrap" role="region" aria-label="Sign in form">
+          <div class="open-book">
+
+            <!-- LEFT PAGE: branding -->
+            <div class="page-left">
+              <div class="book-brand">
+                <span class="book-icon">📚</span>
+                <h2>Member<br/>Access</h2>
+                <p class="edition">Librarian's Edition</p>
+                <div class="gold-rule"></div>
+                <p class="chapter-tag">Chapter I · Sign In</p>
+              </div>
+            </div>
+
+            <!-- SPINE CREASE -->
+            <div class="book-spine-crease" aria-hidden="true"></div>
+
+            <!-- RIGHT PAGE: form fields -->
+            <div class="page-right">
+              <div class="form-page" id="loginForm">
+
+                <h3 class="page-heading">Sign In</h3>
+
+                <!-- Email field -->
+                <div class="ink-field" id="field-email">
+                  <label for="inp-email">
+                    <span class="lbl-icon">✉</span> Email Address
+                  </label>
+                  <div class="input-wrap">
+                    <input
+                      id="inp-email"
+                      type="email"
+                      placeholder="your@email.com"
+                      autocomplete="email"
+                      aria-required="true"
+                    />
+                  </div>
+                </div>
+
+                <!-- Password field -->
+                <div class="ink-field" id="field-pass">
+                  <label for="inp-pass">
+                    <span class="lbl-icon">🔑</span> Password
+                  </label>
+                  <div class="input-wrap">
+                    <input
+                      id="inp-pass"
+                      type="password"
+                      placeholder="••••••••"
+                      autocomplete="current-password"
+                      aria-required="true"
+                    />
+                    <span class="eye-toggle" id="eyeToggle" title="Show / hide password" role="button" aria-label="Toggle password">👁</span>
+                  </div>
+                </div>
+
+                <!-- Forgot password -->
+                <div class="forgot-row">
+                  <a href="#" id="forgotLink">Forgot your password?</a>
+                </div>
+
+                <!-- Login button -->
+                <button class="btn-login" id="loginBtn" type="button">
+                  Open the Stacks
+                </button>
+
+                <!-- Sign up -->
+                <p class="signup-row">
+                  New reader? <a href="#" id="signupLink">Request a Card</a>
+                </p>
+
+              </div>
+            </div>
+
+          </div><!-- /open-book -->
+        </div><!-- /open-book-wrap -->
+
+        <!-- Decorative books RIGHT -->
+        <div class="book" style="width:24px;height:144px;background:var(--b6);" title="Annales">
+          <span class="spine-title">Annales</span>
+          <span class="band" style="top:14px"></span>
+          <span class="band" style="bottom:14px"></span>
+        </div>
+        <div class="book" style="width:30px;height:156px;background:var(--b7);">
+          <span class="spine-title">Navigatio</span>
+        </div>
+        <div class="book" style="width:19px;height:128px;background:var(--b8);">
+          <span class="spine-title">Botanica</span>
+        </div>
+        <div class="book" style="width:26px;height:148px;background:var(--b9);">
+          <span class="spine-title">Philosophia</span>
+          <span class="band" style="top:20px"></span>
+        </div>
+        <div class="book" style="width:21px;height:135px;background:var(--b10);">
+          <span class="spine-title">Alchimia</span>
+        </div>
+
+      </div><!-- /shelf-contents -->
+
+      <div class="shelf-plank" role="presentation"></div>
+    </section>
+
+    <!-- SECOND SHELF: smaller decorative row -->
+    <section class="shelf-row shelf-row-2" aria-label="Lower shelf" aria-hidden="true">
+      <div class="shelf-contents">
+
+        <div class="bookend left" style="height:82px"></div>
+
+        <div class="book" style="width:26px;height:82px;background:var(--b11);">
+          <span class="spine-title">Poetica</span>
+        </div>
+        <div class="book" style="width:18px;height:74px;background:var(--b12);">
+          <span class="spine-title">Aqua</span>
+        </div>
+        <div class="book" style="width:22px;height:78px;background:var(--b3);">
+          <span class="spine-title">Silva</span>
+        </div>
+        <div class="book" style="width:30px;height:86px;background:var(--b4);">
+          <span class="spine-title">Geographia</span>
+          <span class="band" style="top:10px"></span>
+        </div>
+        <div class="book" style="width:20px;height:70px;background:var(--b1);">
+          <span class="spine-title">Astrum</span>
+        </div>
+        <div class="book" style="width:16px;height:76px;background:var(--b6);">
+          <span class="spine-title">Artes</span>
+        </div>
+        <div class="book" style="width:28px;height:84px;background:var(--b2);">
+          <span class="spine-title">Lexicon</span>
+        </div>
+        <div class="book" style="width:24px;height:79px;background:var(--b5);">
+          <span class="spine-title">Musica</span>
+        </div>
+        <div class="book" style="width:19px;height:72px;background:var(--b7);">
+          <span class="spine-title">Mare</span>
+        </div>
+        <div class="book" style="width:32px;height:88px;background:var(--b9);">
+          <span class="spine-title">Theologia</span>
+          <span class="band" style="bottom:10px"></span>
+        </div>
+        <div class="book" style="width:22px;height:77px;background:var(--b10);">
+          <span class="spine-title">Fauna</span>
+        </div>
+        <div class="book" style="width:18px;height:73px;background:var(--b8);">
+          <span class="spine-title">Terra</span>
+        </div>
+        <div class="book" style="width:25px;height:81px;background:var(--b1);">
+          <span class="spine-title">Cosmos</span>
+        </div>
+        <div class="book" style="width:20px;height:75px;background:var(--b6);">
+          <span class="spine-title">Lingua</span>
+        </div>
+        <div class="book" style="width:29px;height:85px;background:var(--b3);">
+          <span class="spine-title">Historia</span>
+        </div>
+        <div class="book" style="width:17px;height:70px;background:var(--b4);">
+          <span class="spine-title">Pax</span>
+        </div>
+        <div class="book" style="width:23px;height:80px;background:var(--b11);">
+          <span class="spine-title">Anima</span>
+        </div>
+        <div class="book" style="width:27px;height:83px;background:var(--b12);">
+          <span class="spine-title">Lux</span>
+        </div>
+
+        <div class="bookend right" style="height:82px"></div>
+      </div>
+
+      <div class="shelf-plank" role="presentation"></div>
+    </section>
+
+    <!-- Cabinet base & feet -->
+    <div class="cabinet-base" role="presentation"></div>
+
+  </main><!-- /bookcase -->
+
+  <footer class="lib-footer">
+    <p>Knowledge is the key to every door &nbsp;·&nbsp; All rights reserved</p>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="alert" aria-live="polite">
+    <span id="toastIcon"></span>
+    <span id="toastText"></span>
+  </div>
+
+
+  <!-- ================================================================
+       JAVASCRIPT
+  ================================================================ -->
+  <script>
+    /* ── References ───────────────────────────────────────────── */
+    const inpEmail   = document.getElementById('inp-email');
+    const inpPass    = document.getElementById('inp-pass');
+    const fEmail     = document.getElementById('field-email');
+    const fPass      = document.getElementById('field-pass');
+    const loginBtn   = document.getElementById('loginBtn');
+    const eyeToggle  = document.getElementById('eyeToggle');
+    const forgotLink = document.getElementById('forgotLink');
+    const signupLink = document.getElementById('signupLink');
+    const toast      = document.getElementById('toast');
+    const toastText  = document.getElementById('toastText');
+    const toastIcon  = document.getElementById('toastIcon');
+
+    /* ── Toast helper ─────────────────────────────────────────── */
+    let _toastTimer;
+    function showToast(msg, type = 'info') {
+      toast.className = 'toast';
+      if (type === 'error')   { toast.classList.add('error-t');   toastIcon.textContent = '✘'; }
+      if (type === 'success') { toast.classList.add('success-t'); toastIcon.textContent = '✔'; }
+      if (type === 'info')    { toastIcon.textContent = 'ℹ'; }
+      toastText.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => toast.classList.remove('show'), 3400);
+    }
+
+    /* ── Validation helpers ───────────────────────────────────── */
+    const isValidEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+
+    function mark(fieldEl, state) {
+      /* state: '' | 'error' */
+      fieldEl.classList.toggle('error', state === 'error');
+    }
+
+    /* ── Show / hide password ─────────────────────────────────── */
+    eyeToggle.addEventListener('click', () => {
+      const hidden = inpPass.type === 'password';
+      inpPass.type = hidden ? 'text' : 'password';
+      eyeToggle.textContent = hidden ? '🙈' : '👁';
+    });
+
+    /* Clear error on focus */
+    inpEmail.addEventListener('focus', () => mark(fEmail, ''));
+    inpPass.addEventListener('focus',  () => mark(fPass,  ''));
+
+    /* ── Blur validation ──────────────────────────────────────── */
+    inpEmail.addEventListener('blur', () => {
+      if (!inpEmail.value.trim()) { mark(fEmail, 'error'); return; }
+      if (!isValidEmail(inpEmail.value)) {
+        mark(fEmail, 'error');
+        showToast('Please enter a valid email address.', 'error');
+      }
+    });
+
+    inpPass.addEventListener('blur', () => {
+      if (!inpPass.value) mark(fPass, 'error');
+      else if (inpPass.value.length < 6) {
+        mark(fPass, 'error');
+        showToast('Password must be at least 6 characters.', 'error');
+      }
+    });
+
+    /* ── Login ────────────────────────────────────────────────── */
+    loginBtn.addEventListener('click', handleLogin);
+
+    [inpEmail, inpPass].forEach(el =>
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); })
+    );
+
+    function handleLogin() {
+      const email = inpEmail.value.trim();
+      const pass  = inpPass.value;
+      let ok = true;
+
+      if (!email || !isValidEmail(email)) { mark(fEmail, 'error'); ok = false; }
+      if (!pass || pass.length < 6)       { mark(fPass,  'error'); ok = false; }
+
+      if (!ok) {
+        showToast('Please complete all fields correctly.', 'error');
+        /* Wobble the open book */
+        const ob = document.querySelector('.open-book-wrap');
+        ob.style.animation = 'none';
+        void ob.offsetWidth; // reflow
+        ob.style.animation = 'wobble 0.45s ease';
+        return;
+      }
+
+      /* Simulate auth */
+      loginBtn.textContent = '📖 Opening the stacks…';
+      loginBtn.classList.add('loading');
+
+      setTimeout(() => {
+        loginBtn.textContent = 'Open the Stacks';
+        loginBtn.classList.remove('loading');
+        showToast(`Welcome back, ${email.split('@')[0]}! Your card is stamped. 📚`, 'success');
+        mark(fEmail, ''); mark(fPass, '');
+      }, 1800);
+    }
+
+    /* ── Forgot password ──────────────────────────────────────── */
+    forgotLink.addEventListener('click', e => {
+      e.preventDefault();
+      showToast('A recovery note will be dispatched to your address. 📬', 'info');
+    });
+
+    /* ── Sign up ──────────────────────────────────────────────── */
+    signupLink.addEventListener('click', e => {
+      e.preventDefault();
+      showToast('Membership applications open shortly. 🖋️', 'info');
+    });
+
+    /* ── Inject wobble keyframe ───────────────────────────────── */
+    const s = document.createElement('style');
+    s.textContent = `
+      @keyframes wobble {
+        0%, 100% { transform: translateX(0) rotate(0deg); }
+        20%       { transform: translateX(-8px) rotate(-1deg); }
+        40%       { transform: translateX(8px)  rotate(1deg); }
+        60%       { transform: translateX(-5px) rotate(-0.5deg); }
+        80%       { transform: translateX(5px)  rotate(0.5deg); }
+      }
+    `;
+    document.head.appendChild(s);
+  </script>
+
+</body>
+</html>
